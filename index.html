@@ -390,19 +390,45 @@
   </div>
 
   <h2>Project Setup</h2>
-  <p><strong>Prerequisites:</strong> Node.js 18+, Python 3.10+, an <code>ANTHROPIC_API_KEY</code> in a <code>.env</code> file.</p>
+  <p><strong>Prerequisites:</strong> Node.js 18+, Python 3.10+ (with <a href="https://docs.astral.sh/uv/" style="color:#58a6ff">uv</a>), an <code>ANTHROPIC_API_KEY</code>.</p>
 
-  <p><strong>TypeScript setup:</strong></p>
-<pre>mkdir asdk &amp;&amp; cd asdk
+  <h3 style="color:#e6edf3; font-size:1rem; margin:1rem 0 0.4rem; border:none; padding:0;">Option A: Clone this repo (recommended)</h3>
+  <p>The lockfiles are committed, so dependencies install reproducibly:</p>
+<pre># Clone (or fork first on GitHub, then clone your fork)
+git clone https://github.com/rahuldave/asdk.git
+cd asdk
+
+# Install JS dependencies from lockfile (like uv sync for Node)
+npm ci
+
+# Install Python dependencies from lockfile
+uv sync
+
+# Add your API key
+echo "ANTHROPIC_API_KEY=sk-ant-..." &gt; .env</pre>
+  <p>
+    <code>npm ci</code> is the JS equivalent of <code>uv sync</code> &mdash; both do a <strong>deterministic install from the lockfile</strong>.
+    <code>npm ci</code> reads <code>package-lock.json</code> and installs exact versions into <code>node_modules/</code>.
+    <code>uv sync</code> reads <code>uv.lock</code> and installs exact versions into <code>.venv/</code>.
+    Neither modifies the lockfile. Use these after cloning or in CI.
+  </p>
+  <p>
+    By contrast, <code>npm install</code> and <code>uv add</code> can <em>update</em> lockfiles when resolving new or changed dependencies.
+  </p>
+
+  <h3 style="color:#e6edf3; font-size:1rem; margin:1rem 0 0.4rem; border:none; padding:0;">Option B: Start from scratch</h3>
+  <p>If you want to set up your own project:</p>
+<pre># TypeScript
+mkdir asdk &amp;&amp; cd asdk
 npm init -y
-npm install @anthropic-ai/claude-agent-sdk</pre>
+npm install @anthropic-ai/claude-agent-sdk
 
-  <p><strong>Python setup:</strong></p>
-<pre>uv init asdk &amp;&amp; cd asdk
-uv add claude-agent-sdk</pre>
+# Python (in the same directory)
+uv init .
+uv add claude-agent-sdk
 
-  <p><strong>Create your .env file:</strong></p>
-<pre>echo "ANTHROPIC_API_KEY=sk-ant-..." &gt; .env</pre>
+# API key
+echo "ANTHROPIC_API_KEY=sk-ant-..." &gt; .env</pre>
 
   <h2>Permission Modes</h2>
   <p>The SDK offers three permission modes for controlling tool execution:</p>
