@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Agent SDK: TypeScript vs Python</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background-color: #0d1117;
+    color: #c9d1d9;
+    line-height: 1.6;
+  }
+
+  header {
+    background: linear-gradient(135deg, #161b22 0%, #1a1f2e 50%, #161b22 100%);
+    border-bottom: 1px solid #30363d;
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+
+  header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #f0f6fc;
+    letter-spacing: -0.02em;
+  }
+
+  header h1 span.ts-color {
+    color: #3178c6;
+  }
+
+  header h1 span.py-color {
+    color: #3572a5;
+  }
+
+  header p {
+    margin-top: 0.5rem;
+    color: #8b949e;
+    font-size: 0.95rem;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    padding: 1rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 1200px;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  thead th {
+    background: #161b22;
+    color: #f0f6fc;
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 2px solid #30363d;
+  }
+
+  thead th:nth-child(1) {
+    width: 38%;
+    border-left: 3px solid #3178c6;
+  }
+
+  thead th:nth-child(2) {
+    width: 38%;
+    border-left: 3px solid #3572a5;
+  }
+
+  thead th:nth-child(3) {
+    width: 24%;
+    border-left: 3px solid #58a6ff;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #21262d;
+  }
+
+  tbody tr:hover {
+    background-color: #161b2205;
+  }
+
+  tbody td {
+    padding: 0.75rem;
+    vertical-align: top;
+    border-right: 1px solid #21262d;
+  }
+
+  tbody td:last-child {
+    border-right: none;
+  }
+
+  /* Code blocks inside table cells */
+  td pre {
+    margin: 0;
+    border-radius: 8px;
+    max-height: 600px;
+    overflow: auto;
+  }
+
+  td pre code {
+    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    tab-size: 2;
+  }
+
+  /* Explanation column */
+  .explanation {
+    padding: 0.5rem 0.25rem;
+  }
+
+  .explanation h3 {
+    color: #58a6ff;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 0.4rem;
+  }
+
+  .explanation p {
+    color: #8b949e;
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .explanation h4 {
+    color: #c9d1d9;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .explanation ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .explanation ul li {
+    position: relative;
+    padding-left: 1rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.82rem;
+    color: #8b949e;
+    line-height: 1.45;
+  }
+
+  .explanation ul li::before {
+    content: "\2022";
+    color: #58a6ff;
+    font-weight: bold;
+    position: absolute;
+    left: 0;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0d1117;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #30363d;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #484f58;
+  }
+
+  /* Override highlight.js background to match theme */
+  .hljs {
+    background: #161b22 !important;
+    padding: 1rem !important;
+    border: 1px solid #30363d;
+  }
+
+  /* Intro section */
+  .intro {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 1rem;
+  }
+
+  .intro .source {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-left: 3px solid #58a6ff;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    color: #8b949e;
+  }
+
+  .intro .source a {
+    color: #58a6ff;
+    text-decoration: none;
+  }
+
+  .intro .source a:hover {
+    text-decoration: underline;
+  }
+
+  .intro h2 {
+    color: #f0f6fc;
+    font-size: 1.2rem;
+    margin: 1.5rem 0 0.5rem;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 0.3rem;
+  }
+
+  .intro p, .intro li {
+    color: #8b949e;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .intro ul {
+    padding-left: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .intro li {
+    margin-bottom: 0.3rem;
+  }
+
+  .intro pre {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0 0.75rem;
+    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+    font-size: 0.82rem;
+    color: #c9d1d9;
+    overflow-x: auto;
+  }
+
+  .intro code {
+    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+    background: #161b22;
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+    font-size: 0.85em;
+    color: #e6edf3;
+  }
+
+  .intro .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.5rem;
+    margin: 0.5rem 0 1rem;
+  }
+
+  .intro .tools-grid .tool-item {
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 4px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.82rem;
+  }
+
+  .intro .tools-grid .tool-item strong {
+    color: #e6edf3;
+  }
+
+  .file-links {
+    margin-bottom: 0.5rem;
+    color: #484f58;
+  }
+
+  .file-links a {
+    color: #58a6ff;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+  }
+
+  .file-links a:hover {
+    text-decoration: underline;
+  }
+
+  /* Footer section */
+  .footer-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem 3rem;
+  }
+
+  .footer-section h2 {
+    color: #f0f6fc;
+    font-size: 1.2rem;
+    margin: 1rem 0 0.5rem;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 0.3rem;
+  }
+
+  .footer-section p, .footer-section li {
+    color: #8b949e;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .footer-section ul {
+    padding-left: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-section li {
+    margin-bottom: 0.3rem;
+  }
+
+  .footer-section code {
+    font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+    background: #161b22;
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+    font-size: 0.85em;
+    color: #e6edf3;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 1400px) {
+    table {
+      min-width: 1100px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Claude Agent SDK: <span class="ts-color">TypeScript</span> vs <span class="py-color">Python</span></h1>
+  <p>Side-by-side comparison of 11 examples &mdash; patterns, idioms, and key differences</p>
+</header>
+
+<div class="intro">
+  <div class="source">
+    Based on: <a href="https://nader.substack.com/p/the-complete-guide-to-building-agents" target="_blank">The Complete Guide to Building Agents with the Claude Agent SDK</a> by Nader Dabit
+  </div>
+
+  <h2>What is the Claude Agent SDK?</h2>
+  <p>
+    The Claude Agent SDK provides the infrastructure to build autonomous AI agents. It powers Claude Code and is now available as a library.
+    The SDK handles the <strong>agent loop</strong> automatically &mdash; without it, you must manually call the model, check for tool usage, execute tools,
+    and feed results back in a loop. The SDK eliminates this, giving you a streaming async generator that yields messages as Claude works.
+  </p>
+
+  <h2>Built-in Tools</h2>
+  <p>The SDK provides access to all Claude Code tools out of the box:</p>
+  <div class="tools-grid">
+    <div class="tool-item"><strong>Read</strong> &mdash; access files in the working directory</div>
+    <div class="tool-item"><strong>Write</strong> &mdash; create new files</div>
+    <div class="tool-item"><strong>Edit</strong> &mdash; make precise modifications to files</div>
+    <div class="tool-item"><strong>Bash</strong> &mdash; execute terminal commands</div>
+    <div class="tool-item"><strong>Glob</strong> &mdash; find files by pattern</div>
+    <div class="tool-item"><strong>Grep</strong> &mdash; search file contents with regex</div>
+    <div class="tool-item"><strong>WebSearch</strong> &mdash; search the internet</div>
+    <div class="tool-item"><strong>WebFetch</strong> &mdash; retrieve and parse web pages</div>
+  </div>
+
+  <h2>Project Setup</h2>
+  <p><strong>Prerequisites:</strong> Node.js 18+, Python 3.10+, an <code>ANTHROPIC_API_KEY</code> in a <code>.env</code> file.</p>
+
+  <p><strong>TypeScript setup:</strong></p>
+<pre>mkdir asdk &amp;&amp; cd asdk
+npm init -y
+npm install @anthropic-ai/claude-agent-sdk</pre>
+
+  <p><strong>Python setup:</strong></p>
+<pre>uv init asdk &amp;&amp; cd asdk
+uv add claude-agent-sdk</pre>
+
+  <p><strong>Create your .env file:</strong></p>
+<pre>echo "ANTHROPIC_API_KEY=sk-ant-..." &gt; .env</pre>
+
+  <h2>Permission Modes</h2>
+  <p>The SDK offers three permission modes for controlling tool execution:</p>
+  <ul>
+    <li><strong>Default</strong> &mdash; prompts for approval on dangerous operations</li>
+    <li><strong>acceptEdits</strong> &mdash; auto-approves file modifications</li>
+    <li><strong>bypassPermissions</strong> &mdash; no prompts at all (for CI/automation)</li>
+  </ul>
+  <p>For fine-grained control, use the <code>canUseTool</code> callback (Example 5) or hooks (Example 8).</p>
+
+  <h2>Examples Overview</h2>
+  <p>Each row below shows the TypeScript and Python versions side-by-side. All examples run from the project root:</p>
+  <ul>
+    <li><strong>TypeScript:</strong> <code>npx tsx typescript/exampleN.ts</code></li>
+    <li><strong>Python:</strong> <code>uv run python python/exampleN.py</code></li>
+  </ul>
+</div>
+
+<div class="table-wrapper">
+<table>
+<thead>
+  <tr>
+    <th>TypeScript</th>
+    <th>Python</th>
+    <th>Explanation</th>
+  </tr>
+</thead>
+<tbody>
+
+<!-- ==================== EXAMPLE 1 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 1: Basic Agent Query
+// Simple agent that lists files in a directory using Glob and Read tools.
+// Run: npx tsx typescript/example1.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+async function main() {
+  for await (const message of query({
+    prompt: &quot;What files are in this directory?&quot;,
+    options: {
+      model: &quot;opus&quot;,
+      allowedTools: [&quot;Glob&quot;, &quot;Read&quot;],
+      maxTurns: 250
+    }
+  })) {
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;text&quot; in block) {
+          console.log(block.text);
+        }
+      }
+    }
+
+    if (message.type === &quot;result&quot;) {
+      console.log(&quot;\nDone:&quot;, message.subtype);
+    }
+  }
+}
+
+main();</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 1: Basic Agent Query
+# Simple agent that lists files in a directory using Glob and Read tools.
+# Run: uv run python python/example1.py
+
+import asyncio
+from claude_agent_sdk import query, ClaudeAgentOptions, AssistantMessage, ResultMessage, TextBlock
+
+async def main():
+    async for message in query(
+        prompt=&quot;What files are in this directory?&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;opus&quot;,
+            allowed_tools=[&quot;Glob&quot;, &quot;Read&quot;],
+            max_turns=250,
+        ),
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+
+        if isinstance(message, ResultMessage):
+            print(&quot;\nDone:&quot;, message.subtype)
+
+asyncio.run(main())</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 1: Basic Agent Query</h3>
+  <div class="file-links"><a href="typescript/example1.ts">typescript/example1.ts</a> | <a href="python/example1.py">python/example1.py</a></div>
+  <p>The "hello world" of the Claude Agent SDK. Sends a single prompt ("What files are in this directory?") and streams back the response. The agent is given access to <code>Glob</code> and <code>Read</code> tools so it can actually inspect the filesystem. This example teaches the fundamental pattern: create a query, iterate over the message stream, and handle <strong>assistant</strong> messages (Claude's text responses) and <strong>result</strong> messages (completion status). Every other example builds on this loop.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses <code>for await...of</code>; Python uses <code>async for</code></li>
+    <li>TS checks <code>message.type === "assistant"</code>; Python uses <code>isinstance(message, AssistantMessage)</code></li>
+    <li>TS checks <code>"text" in block</code> (duck typing); Python uses <code>isinstance(block, TextBlock)</code></li>
+    <li>TS uses camelCase (<code>allowedTools</code>, <code>maxTurns</code>); Python uses snake_case (<code>allowed_tools</code>, <code>max_turns</code>)</li>
+    <li>Python requires explicit <code>asyncio.run()</code> to start the event loop</li>
+    <li>TS passes a single config object to <code>query()</code>; Python uses keyword args (<code>prompt=</code>, <code>options=</code>)</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 2 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 2: Message Stream Handler
+// Demonstrates how to process different message types from the agent stream
+// including system initialization, assistant responses, and final results.
+// Run: npx tsx typescript/example2.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+async function main() {
+  for await (const message of query({
+    prompt: &quot;What files are in this directory?&quot;,
+    options: {
+      model: &quot;haiku&quot;,
+      allowedTools: [&quot;Glob&quot;],
+      maxTurns: 10
+    }
+  })) {
+    switch (message.type) {
+      case &quot;system&quot;:
+        if (message.subtype === &quot;init&quot;) {
+          console.log(&quot;Session ID:&quot;, message.session_id);
+          console.log(&quot;Available tools:&quot;, message.tools);
+        }
+        break;
+
+      case &quot;assistant&quot;:
+        for (const block of message.message.content) {
+          if (&quot;text&quot; in block) {
+            console.log(&quot;Claude:&quot;, block.text);
+          } else if (&quot;name&quot; in block) {
+            console.log(&quot;Tool call:&quot;, block.name);
+          }
+        }
+        break;
+
+      case &quot;result&quot;:
+        console.log(&quot;Status:&quot;, message.subtype);
+        console.log(&quot;Cost:&quot;, message.total_cost_usd);
+        break;
+    }
+  }
+}
+
+main();</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 2: Message Stream Handler
+# Demonstrates how to process different message types from the agent stream
+# including system initialization, assistant responses, and final results.
+# Run: uv run python python/example2.py
+
+import asyncio
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions,
+    AssistantMessage, SystemMessage, ResultMessage,
+    TextBlock, ToolUseBlock,
+)
+
+async def main():
+    async for message in query(
+        prompt=&quot;What files are in this directory?&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;haiku&quot;,
+            allowed_tools=[&quot;Glob&quot;],
+            max_turns=10,
+        ),
+    ):
+        if isinstance(message, SystemMessage):
+            if message.subtype == &quot;init&quot;:
+                print(&quot;Session ID:&quot;, message.data.get(&quot;session_id&quot;))
+                print(&quot;Available tools:&quot;, message.data.get(&quot;tools&quot;))
+
+        elif isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(&quot;Claude:&quot;, block.text)
+                elif isinstance(block, ToolUseBlock):
+                    print(&quot;Tool call:&quot;, block.name)
+
+        elif isinstance(message, ResultMessage):
+            print(&quot;Status:&quot;, message.subtype)
+            print(&quot;Cost:&quot;, message.total_cost_usd)
+
+asyncio.run(main())</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 2: Message Stream Handler</h3>
+  <div class="file-links"><a href="typescript/example2.ts">typescript/example2.ts</a> | <a href="python/example2.py">python/example2.py</a></div>
+  <p>Explores the full taxonomy of messages the SDK emits. When a query starts, you first receive a <strong>system/init</strong> message containing the session ID and the list of available tools. Then come <strong>assistant</strong> messages, each containing content blocks &mdash; either text (Claude's prose) or tool-use blocks (when Claude invokes a tool like Glob or Bash). Finally, a <strong>result</strong> message signals completion with status and cost. This pattern is essential for building UIs, logging pipelines, or any application that needs to react differently to each stage of the agent's work.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses a <code>switch/case</code> on <code>message.type</code>; Python uses chained <code>isinstance()</code> checks</li>
+    <li>TS accesses system data directly (<code>message.session_id</code>); Python accesses via <code>message.data.get()</code></li>
+    <li>TS detects tool calls via <code>"name" in block</code>; Python uses <code>isinstance(block, ToolUseBlock)</code></li>
+    <li>Python imports each message/block type explicitly at the top</li>
+    <li>TS type narrowing is automatic within switch cases; Python relies on runtime isinstance checks</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 3 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 3: Code Review Agent
+// Analyzes a codebase for bugs, security issues, and performance problems.
+// Run: npx tsx typescript/example3.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+async function reviewCode(directory: string) {
+  console.log(`\n&#x1F50D; Starting code review for: ${directory}\n`);
+
+  for await (const message of query({
+    prompt: `Review the code in ${directory} for:
+1. Bugs and potential crashes
+2. Security vulnerabilities
+3. Performance issues
+4. Code quality improvements
+
+Be specific about file names and line numbers.`,
+    options: {
+      model: &quot;opus&quot;,
+      allowedTools: [&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;],
+      permissionMode: &quot;bypassPermissions&quot;,
+      maxTurns: 250
+    }
+  })) {
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;text&quot; in block) {
+          console.log(block.text);
+        } else if (&quot;name&quot; in block) {
+          console.log(`\n&#x1F4C1; Using ${block.name}...`);
+        }
+      }
+    }
+
+    if (message.type === &quot;result&quot;) {
+      if (message.subtype === &quot;success&quot;) {
+        console.log(`\n&#x2705; Review complete! Cost: $${message.total_cost_usd.toFixed(4)}`);
+      } else {
+        console.log(`\n&#x274C; Review failed: ${message.subtype}`);
+      }
+    }
+  }
+}
+
+reviewCode(&quot;.&quot;);</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 3: Code Review Agent
+# Analyzes a codebase for bugs, security issues, and performance problems.
+# Run: uv run python python/example3.py
+
+import asyncio
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions,
+    AssistantMessage, ResultMessage,
+    TextBlock, ToolUseBlock,
+)
+
+async def review_code(directory: str):
+    print(f&quot;\n&#x1F50D; Starting code review for: {directory}\n&quot;)
+
+    async for message in query(
+        prompt=f&quot;&quot;&quot;Review the code in {directory} for:
+1. Bugs and potential crashes
+2. Security vulnerabilities
+3. Performance issues
+4. Code quality improvements
+
+Be specific about file names and line numbers.&quot;&quot;&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;opus&quot;,
+            allowed_tools=[&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;],
+            permission_mode=&quot;bypassPermissions&quot;,
+            max_turns=250,
+        ),
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+                elif isinstance(block, ToolUseBlock):
+                    print(f&quot;\n&#x1F4C1; Using {block.name}...&quot;)
+
+        if isinstance(message, ResultMessage):
+            if message.subtype == &quot;success&quot;:
+                print(f&quot;\n&#x2705; Review complete! Cost: ${message.total_cost_usd:.4f}&quot;)
+            else:
+                print(f&quot;\n&#x274C; Review failed: {message.subtype}&quot;)
+
+asyncio.run(review_code(&quot;.&quot;))</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 3: Code Review Agent</h3>
+  <div class="file-links"><a href="typescript/example3.ts">typescript/example3.ts</a> | <a href="python/example3.py">python/example3.py</a></div>
+  <p>A practical agent that reviews a codebase for bugs, security vulnerabilities, performance issues, and code quality. It uses <code>Read</code>, <code>Glob</code>, and <code>Grep</code> tools to navigate and search through files. The <code>permissionMode: "bypassPermissions"</code> option lets the agent use tools without interactive approval &mdash; critical for automated/CI workflows. The result message includes the total API cost, which is formatted and displayed. This is the first example showing a real-world agent doing meaningful work beyond a simple query.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses <code>permissionMode</code> (camelCase); Python uses <code>permission_mode</code> (snake_case)</li>
+    <li>TS formats cost with <code>.toFixed(4)</code>; Python uses <code>:.4f</code> format specifier</li>
+    <li>TS uses template literals (<code>`...${var}...`</code>); Python uses f-strings (<code>f"...{var}..."</code>)</li>
+    <li>TS accesses content via <code>message.message.content</code>; Python accesses via <code>message.content</code> directly</li>
+    <li>TS function naming: <code>reviewCode</code>; Python: <code>review_code</code> (PEP 8 convention)</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 4 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 4: Structured Output with JSON Schema
+// Returns code review results in structured JSON format with severity levels,
+// categories, and specific file locations.
+// Run: npx tsx typescript/example4.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+const reviewSchema = {
+  type: &quot;object&quot;,
+  properties: {
+    issues: {
+      type: &quot;array&quot;,
+      items: {
+        type: &quot;object&quot;,
+        properties: {
+          severity: { type: &quot;string&quot;, enum: [&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;critical&quot;] },
+          category: { type: &quot;string&quot;, enum: [&quot;bug&quot;, &quot;security&quot;, &quot;performance&quot;, &quot;style&quot;] },
+          file: { type: &quot;string&quot; },
+          line: { type: &quot;number&quot; },
+          description: { type: &quot;string&quot; },
+          suggestion: { type: &quot;string&quot; }
+        },
+        required: [&quot;severity&quot;, &quot;category&quot;, &quot;file&quot;, &quot;description&quot;]
+      }
+    },
+    summary: { type: &quot;string&quot; },
+    overallScore: { type: &quot;number&quot; }
+  },
+  required: [&quot;issues&quot;, &quot;summary&quot;, &quot;overallScore&quot;]
+};
+
+async function reviewCodeStructured(directory: string) {
+  for await (const message of query({
+    prompt: `Review the code in ${directory}. Identify all issues.`,
+    options: {
+      model: &quot;opus&quot;,
+      allowedTools: [&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;],
+      permissionMode: &quot;bypassPermissions&quot;,
+      maxTurns: 250,
+      outputFormat: {
+        type: &quot;json_schema&quot;,
+        schema: reviewSchema
+      }
+    }
+  })) {
+    if (message.type === &quot;result&quot; &amp;&amp; message.subtype === &quot;success&quot;) {
+      const review = message.structured_output as {
+        issues: Array&lt;{
+          severity: string;
+          category: string;
+          file: string;
+          line?: number;
+          description: string;
+          suggestion?: string;
+        }&gt;;
+        summary: string;
+        overallScore: number;
+      };
+
+      console.log(`\n&#x1F4CA; Code Review Results\n`);
+      console.log(`Score: ${review.overallScore}/100`);
+      console.log(`Summary: ${review.summary}\n`);
+
+      for (const issue of review.issues) {
+        const icon = issue.severity === &quot;critical&quot; ? &quot;&#x1F534;&quot; :
+                     issue.severity === &quot;high&quot; ? &quot;&#x1F7E0;&quot; :
+                     issue.severity === &quot;medium&quot; ? &quot;&#x1F7E1;&quot; : &quot;&#x1F7E2;&quot;;
+        console.log(`${icon} [${issue.category.toUpperCase()}] ${issue.file}${issue.line ? `:${issue.line}` : &quot;&quot;}`);
+        console.log(`   ${issue.description}`);
+        if (issue.suggestion) {
+          console.log(`   &#x1F4A1; ${issue.suggestion}`);
+        }
+        console.log();
+      }
+    }
+  }
+}
+
+reviewCodeStructured(&quot;.&quot;);</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 4: Structured Output with JSON Schema
+# Returns code review results in structured JSON format with severity levels,
+# categories, and specific file locations.
+# Run: uv run python python/example4.py
+
+import asyncio
+from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
+
+review_schema = {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;issues&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                    &quot;severity&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;critical&quot;]},
+                    &quot;category&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;bug&quot;, &quot;security&quot;, &quot;performance&quot;, &quot;style&quot;]},
+                    &quot;file&quot;: {&quot;type&quot;: &quot;string&quot;},
+                    &quot;line&quot;: {&quot;type&quot;: &quot;number&quot;},
+                    &quot;description&quot;: {&quot;type&quot;: &quot;string&quot;},
+                    &quot;suggestion&quot;: {&quot;type&quot;: &quot;string&quot;},
+                },
+                &quot;required&quot;: [&quot;severity&quot;, &quot;category&quot;, &quot;file&quot;, &quot;description&quot;],
+            },
+        },
+        &quot;summary&quot;: {&quot;type&quot;: &quot;string&quot;},
+        &quot;overallScore&quot;: {&quot;type&quot;: &quot;number&quot;},
+    },
+    &quot;required&quot;: [&quot;issues&quot;, &quot;summary&quot;, &quot;overallScore&quot;],
+}
+
+async def review_code_structured(directory: str):
+    async for message in query(
+        prompt=f&quot;Review the code in {directory}. Identify all issues.&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;opus&quot;,
+            allowed_tools=[&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;],
+            permission_mode=&quot;bypassPermissions&quot;,
+            max_turns=250,
+            output_format={
+                &quot;type&quot;: &quot;json_schema&quot;,
+                &quot;schema&quot;: review_schema,
+            },
+        ),
+    ):
+        if isinstance(message, ResultMessage) and message.subtype == &quot;success&quot;:
+            review = message.structured_output
+
+            print(f&quot;\n&#x1F4CA; Code Review Results\n&quot;)
+            print(f&quot;Score: {review['overallScore']}/100&quot;)
+            print(f&quot;Summary: {review['summary']}\n&quot;)
+
+            for issue in review[&quot;issues&quot;]:
+                icon = {&quot;critical&quot;: &quot;&#x1F534;&quot;, &quot;high&quot;: &quot;&#x1F7E0;&quot;, &quot;medium&quot;: &quot;&#x1F7E1;&quot;, &quot;low&quot;: &quot;&#x1F7E2;&quot;}[issue[&quot;severity&quot;]]
+                line_str = f&quot;:{issue['line']}&quot; if issue.get(&quot;line&quot;) else &quot;&quot;
+                print(f&quot;{icon} [{issue['category'].upper()}] {issue['file']}{line_str}&quot;)
+                print(f&quot;   {issue['description']}&quot;)
+                if issue.get(&quot;suggestion&quot;):
+                    print(f&quot;   &#x1F4A1; {issue['suggestion']}&quot;)
+                print()
+
+asyncio.run(review_code_structured(&quot;.&quot;))</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 4: Structured Output (JSON Schema)</h3>
+  <div class="file-links"><a href="typescript/example4.ts">typescript/example4.ts</a> | <a href="python/example4.py">python/example4.py</a></div>
+  <p>Instead of getting free-form text, this example forces Claude to return a structured JSON object conforming to a predefined schema. The schema defines an array of issues (each with severity, category, file, line, description, suggestion), a summary, and an overall score. The <code>outputFormat</code> option accepts a JSON Schema, and the final <code>result</code> message's <code>structured_output</code> field contains the parsed object. This is extremely useful for building pipelines where downstream code needs to consume agent output programmatically &mdash; dashboards, JIRA integrations, CI gates, etc.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses <code>outputFormat</code>; Python uses <code>output_format</code></li>
+    <li>TS casts the result with <code>as { ... }</code> type assertion; Python accesses it as a plain dict</li>
+    <li>TS uses ternary chains for icon mapping; Python uses a dictionary lookup</li>
+    <li>TS accesses optional fields with <code>issue.line</code> and checks truthiness; Python uses <code>issue.get("line")</code></li>
+    <li>Schema is identical between both (JSON Schema is language-agnostic)</li>
+    <li>TS schema uses JS object literal syntax (no quoted keys); Python uses dict with string keys</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 5 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 5: Custom Permission Handler
+// Implements fine-grained control over which tools can be executed,
+// allowing read operations while blocking dangerous commands.
+// Run: npx tsx typescript/example5.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+async function main() {
+  for await (const message of query({
+    prompt: &quot;List the files in this directory, then try to write a file called test.env&quot;,
+    options: {
+      model: &quot;haiku&quot;,
+      allowedTools: [&quot;Glob&quot;, &quot;Read&quot;, &quot;Write&quot;],
+      maxTurns: 10,
+      canUseTool: async (toolName, input) =&gt; {
+        // Allow all read operations
+        if ([&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;].includes(toolName)) {
+          return { behavior: &quot;allow&quot;, updatedInput: input };
+        }
+
+        // Block writes to certain files
+        if (toolName === &quot;Write&quot; &amp;&amp; (input as any).file_path?.includes(&quot;.env&quot;)) {
+          return { behavior: &quot;deny&quot;, message: &quot;Cannot modify .env files&quot; };
+        }
+
+        // Allow everything else
+        return { behavior: &quot;allow&quot;, updatedInput: input };
+      }
+    }
+  })) {
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;text&quot; in block) {
+          console.log(block.text);
+        } else if (&quot;name&quot; in block) {
+          console.log(`Tool call: ${block.name}`);
+        }
+      }
+    }
+
+    if (message.type === &quot;result&quot;) {
+      console.log(&quot;\nStatus:&quot;, message.subtype);
+    }
+  }
+}
+
+main();</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 5: Custom Permission Handler
+# Implements fine-grained control over which tools can be executed,
+# allowing read operations while blocking dangerous commands.
+# Run: uv run python python/example5.py
+
+import asyncio
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions,
+    AssistantMessage, ResultMessage,
+    TextBlock, ToolUseBlock,
+    PermissionResultAllow, PermissionResultDeny, ToolPermissionContext,
+)
+
+async def can_use_tool(tool_name: str, tool_input: dict, context: ToolPermissionContext):
+    # Allow all read operations
+    if tool_name in [&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;]:
+        return PermissionResultAllow(updated_input=tool_input)
+
+    # Block writes to certain files
+    if tool_name == &quot;Write&quot; and &quot;.env&quot; in tool_input.get(&quot;file_path&quot;, &quot;&quot;):
+        return PermissionResultDeny(message=&quot;Cannot modify .env files&quot;)
+
+    # Allow everything else
+    return PermissionResultAllow(updated_input=tool_input)
+
+async def main():
+    # When using can_use_tool, the prompt must be an async iterable
+    async def prompt_stream():
+        yield {
+            &quot;type&quot;: &quot;user&quot;,
+            &quot;message&quot;: {
+                &quot;role&quot;: &quot;user&quot;,
+                &quot;content&quot;: &quot;List the files in this directory, then try to write a file called test.env&quot;,
+            },
+        }
+
+    async for message in query(
+        prompt=prompt_stream(),
+        options=ClaudeAgentOptions(
+            model=&quot;haiku&quot;,
+            allowed_tools=[&quot;Glob&quot;, &quot;Read&quot;, &quot;Write&quot;],
+            max_turns=10,
+            can_use_tool=can_use_tool,
+        ),
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+                elif isinstance(block, ToolUseBlock):
+                    print(f&quot;Tool call: {block.name}&quot;)
+
+        if isinstance(message, ResultMessage):
+            print(&quot;\nStatus:&quot;, message.subtype)
+
+asyncio.run(main())</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 5: Custom Permission Handler</h3>
+  <div class="file-links"><a href="typescript/example5.ts">typescript/example5.ts</a> | <a href="python/example5.py">python/example5.py</a></div>
+  <p>Demonstrates programmatic control over what the agent is allowed to do. The <code>canUseTool</code> callback is invoked every time Claude tries to use a tool. In this example, all read operations (Read, Glob, Grep) are allowed, but writes to <code>.env</code> files are denied with a custom message. Everything else is allowed by default. This is crucial for sandboxing agents in production &mdash; you can enforce security policies, audit tool usage, or modify tool inputs on the fly. The Python version notably requires an async iterable prompt (not a plain string) when <code>can_use_tool</code> is set.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses an inline <code>canUseTool</code> async arrow function; Python defines a standalone <code>can_use_tool</code> async function</li>
+    <li>TS returns <code>{ behavior: "allow", updatedInput }</code> / <code>{ behavior: "deny", message }</code>; Python returns typed objects <code>PermissionResultAllow</code> / <code>PermissionResultDeny</code></li>
+    <li>Python requires wrapping the prompt in an async generator (<code>prompt_stream()</code>) when using <code>can_use_tool</code></li>
+    <li>TS uses <code>(input as any).file_path?.includes()</code>; Python uses <code>tool_input.get("file_path", "")</code></li>
+    <li>Python imports explicit permission result types; TS infers from returned object shape</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 6 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 6: Comprehensive Review with Subagents
+// Uses specialized subagents for security analysis and test coverage evaluation.
+// Run: npx tsx typescript/example6.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+import type { AgentDefinition } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+async function comprehensiveReview(directory: string) {
+  for await (const message of query({
+    prompt: `Perform a comprehensive code review of ${directory}.
+Use the security-reviewer for security issues and test-analyzer for test coverage.`,
+    options: {
+      model: &quot;opus&quot;,
+      allowedTools: [&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;, &quot;Task&quot;],
+      permissionMode: &quot;bypassPermissions&quot;,
+      maxTurns: 250,
+      agents: {
+        &quot;security-reviewer&quot;: {
+          description: &quot;Security specialist for vulnerability detection&quot;,
+          prompt: `You are a security expert. Focus on:
+- SQL injection, XSS, CSRF vulnerabilities
+- Exposed credentials and secrets
+- Insecure data handling
+- Authentication/authorization issues`,
+          tools: [&quot;Read&quot;, &quot;Grep&quot;, &quot;Glob&quot;],
+          model: &quot;sonnet&quot;
+        } as AgentDefinition,
+
+        &quot;test-analyzer&quot;: {
+          description: &quot;Test coverage and quality analyzer&quot;,
+          prompt: `You are a testing expert. Analyze:
+- Test coverage gaps
+- Missing edge cases
+- Test quality and reliability
+- Suggestions for additional tests`,
+          tools: [&quot;Read&quot;, &quot;Grep&quot;, &quot;Glob&quot;],
+          model: &quot;haiku&quot;
+        } as AgentDefinition
+      }
+    }
+  })) {
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;text&quot; in block) {
+          console.log(block.text);
+        } else if (&quot;name&quot; in block &amp;&amp; block.name === &quot;Task&quot;) {
+          console.log(`\n&#x1F916; Delegating to: ${(block.input as any).subagent_type}`);
+        }
+      }
+    }
+  }
+}
+
+comprehensiveReview(&quot;.&quot;);</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 6: Comprehensive Review with Subagents
+# Uses specialized subagents for security analysis and test coverage evaluation.
+# Run: uv run python python/example6.py
+
+import asyncio
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions, AgentDefinition,
+    AssistantMessage, TextBlock, ToolUseBlock,
+)
+
+async def comprehensive_review(directory: str):
+    async for message in query(
+        prompt=f&quot;&quot;&quot;Perform a comprehensive code review of {directory}.
+Use the security-reviewer for security issues and test-analyzer for test coverage.&quot;&quot;&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;opus&quot;,
+            allowed_tools=[&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;, &quot;Task&quot;],
+            permission_mode=&quot;bypassPermissions&quot;,
+            max_turns=250,
+            agents={
+                &quot;security-reviewer&quot;: AgentDefinition(
+                    description=&quot;Security specialist for vulnerability detection&quot;,
+                    prompt=&quot;&quot;&quot;You are a security expert. Focus on:
+- SQL injection, XSS, CSRF vulnerabilities
+- Exposed credentials and secrets
+- Insecure data handling
+- Authentication/authorization issues&quot;&quot;&quot;,
+                    tools=[&quot;Read&quot;, &quot;Grep&quot;, &quot;Glob&quot;],
+                    model=&quot;sonnet&quot;,
+                ),
+                &quot;test-analyzer&quot;: AgentDefinition(
+                    description=&quot;Test coverage and quality analyzer&quot;,
+                    prompt=&quot;&quot;&quot;You are a testing expert. Analyze:
+- Test coverage gaps
+- Missing edge cases
+- Test quality and reliability
+- Suggestions for additional tests&quot;&quot;&quot;,
+                    tools=[&quot;Read&quot;, &quot;Grep&quot;, &quot;Glob&quot;],
+                    model=&quot;haiku&quot;,
+                ),
+            },
+        ),
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+                elif isinstance(block, ToolUseBlock) and block.name == &quot;Task&quot;:
+                    print(f&quot;\n&#x1F916; Delegating to: {block.input.get('subagent_type')}&quot;)
+
+asyncio.run(comprehensive_review(&quot;.&quot;))</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 6: Comprehensive Review with Subagents</h3>
+  <div class="file-links"><a href="typescript/example6.ts">typescript/example6.ts</a> | <a href="python/example6.py">python/example6.py</a></div>
+  <p>Introduces the <strong>multi-agent</strong> pattern. Two specialized subagents are defined: a <em>security-reviewer</em> (using Sonnet) focused on vulnerabilities, and a <em>test-analyzer</em> (using Haiku) focused on test coverage. The main agent (Opus) orchestrates the review and delegates to these subagents via the <code>Task</code> tool. Each subagent gets its own system prompt, tool set, and model. This pattern lets you decompose complex problems into specialized roles, control costs by using cheaper models for subtasks, and parallelize work across agents.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS defines agents as plain objects with <code>as AgentDefinition</code> cast; Python uses <code>AgentDefinition()</code> constructor</li>
+    <li>TS imports <code>AgentDefinition</code> as a <code>type</code> import; Python imports it as a regular class</li>
+    <li>TS accesses subagent type via <code>(block.input as any).subagent_type</code>; Python via <code>block.input.get('subagent_type')</code></li>
+    <li>Both use the <code>Task</code> tool to delegate work to named subagents</li>
+    <li>Subagent definitions are structurally identical (description, prompt, tools, model)</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 7 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 7: Session Management
+// Demonstrates capturing and resuming sessions for multi-turn conversations.
+// Run: npx tsx typescript/example7.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+async function interactiveReview() {
+  let sessionId: string | undefined;
+
+  // Initial review
+  console.log(&quot;=== Initial Query ===&quot;);
+  for await (const message of query({
+    prompt: &quot;Review this codebase and identify the top 3 issues&quot;,
+    options: {
+      model: &quot;opus&quot;,
+      allowedTools: [&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;],
+      permissionMode: &quot;bypassPermissions&quot;,
+      maxTurns: 250
+    }
+  })) {
+    if (message.type === &quot;system&quot; &amp;&amp; message.subtype === &quot;init&quot;) {
+      sessionId = message.session_id;
+      console.log(&quot;Session ID:&quot;, sessionId);
+    }
+
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;text&quot; in block) {
+          console.log(block.text);
+        }
+      }
+    }
+
+    if (message.type === &quot;result&quot;) {
+      console.log(&quot;\nFirst query done:&quot;, message.subtype);
+    }
+  }
+
+  // Follow-up question using same session
+  if (sessionId) {
+    console.log(&quot;\n=== Follow-up Query (same session) ===&quot;);
+    for await (const message of query({
+      prompt: &quot;Now show me how to fix the most critical issue&quot;,
+      options: {
+        resume: sessionId,
+        allowedTools: [&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;],
+        maxTurns: 250
+      }
+    })) {
+      if (message.type === &quot;assistant&quot;) {
+        for (const block of message.message.content) {
+          if (&quot;text&quot; in block) {
+            console.log(block.text);
+          }
+        }
+      }
+
+      if (message.type === &quot;result&quot;) {
+        console.log(&quot;\nFollow-up done:&quot;, message.subtype);
+      }
+    }
+  }
+}
+
+interactiveReview();</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 7: Session Management
+# Demonstrates capturing and resuming sessions for multi-turn conversations.
+# Run: uv run python python/example7.py
+
+import asyncio
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions,
+    AssistantMessage, SystemMessage, ResultMessage,
+    TextBlock,
+)
+
+async def interactive_review():
+    session_id = None
+
+    # Initial review
+    print(&quot;=== Initial Query ===&quot;)
+    async for message in query(
+        prompt=&quot;Review this codebase and identify the top 3 issues&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;opus&quot;,
+            allowed_tools=[&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;],
+            permission_mode=&quot;bypassPermissions&quot;,
+            max_turns=250,
+        ),
+    ):
+        if isinstance(message, SystemMessage) and message.subtype == &quot;init&quot;:
+            session_id = message.data.get(&quot;session_id&quot;)
+            print(&quot;Session ID:&quot;, session_id)
+
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+
+        if isinstance(message, ResultMessage):
+            print(&quot;\nFirst query done:&quot;, message.subtype)
+
+    # Follow-up question using same session
+    if session_id:
+        print(&quot;\n=== Follow-up Query (same session) ===&quot;)
+        async for message in query(
+            prompt=&quot;Now show me how to fix the most critical issue&quot;,
+            options=ClaudeAgentOptions(
+                resume=session_id,
+                allowed_tools=[&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;],
+                max_turns=250,
+            ),
+        ):
+            if isinstance(message, AssistantMessage):
+                for block in message.content:
+                    if isinstance(block, TextBlock):
+                        print(block.text)
+
+            if isinstance(message, ResultMessage):
+                print(&quot;\nFollow-up done:&quot;, message.subtype)
+
+asyncio.run(interactive_review())</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 7: Session Management</h3>
+  <div class="file-links"><a href="typescript/example7.ts">typescript/example7.ts</a> | <a href="python/example7.py">python/example7.py</a></div>
+  <p>Shows how to have <strong>multi-turn conversations</strong> where Claude remembers previous context. The first query asks for a code review. The <code>system/init</code> message provides a <code>session_id</code>, which is captured. The second query passes that session ID via the <code>resume</code> option, so Claude picks up right where it left off &mdash; it remembers what files it read, what issues it found, and can reference them in its follow-up response. This is essential for building interactive agents, chat UIs, or any workflow where context must persist across multiple queries.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS declares <code>let sessionId: string | undefined</code>; Python uses <code>session_id = None</code></li>
+    <li>TS accesses session ID directly via <code>message.session_id</code>; Python via <code>message.data.get("session_id")</code></li>
+    <li>Both use the <code>resume</code> option to continue the conversation in the same session</li>
+    <li>TS checks truthiness of <code>sessionId</code> with <code>if (sessionId)</code>; Python with <code>if session_id:</code></li>
+    <li>The session resume pattern is identical in both: pass the session ID as the <code>resume</code> option</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 8 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 8: Hooks for Auditing and Permission Control
+// Intercepts tool execution to log activities and block dangerous commands.
+// Run: npx tsx typescript/example8.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+import type { HookCallback, PreToolUseHookInput } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+const auditLogger: HookCallback = async (input, toolUseId, { signal }) =&gt; {
+  if (input.hook_event_name === &quot;PreToolUse&quot;) {
+    const preInput = input as PreToolUseHookInput;
+    console.log(`[AUDIT] ${new Date().toISOString()} - ${preInput.tool_name}`);
+  }
+  return {};
+};
+
+const blockDangerousCommands: HookCallback = async (input, toolUseId, { signal }) =&gt; {
+  if (input.hook_event_name === &quot;PreToolUse&quot;) {
+    const preInput = input as PreToolUseHookInput;
+    if (preInput.tool_name === &quot;Bash&quot;) {
+      const command = (preInput.tool_input as any).command || &quot;&quot;;
+      if (command.includes(&quot;rm -rf&quot;) || command.includes(&quot;sudo&quot;)) {
+        return {
+          hookSpecificOutput: {
+            hookEventName: &quot;PreToolUse&quot;,
+            permissionDecision: &quot;deny&quot;,
+            permissionDecisionReason: &quot;Dangerous command blocked&quot;
+          }
+        };
+      }
+    }
+  }
+  return {};
+};
+
+async function main() {
+  for await (const message of query({
+    prompt: &quot;List the files in this directory using the Glob tool&quot;,
+    options: {
+      model: &quot;haiku&quot;,
+      allowedTools: [&quot;Bash&quot;, &quot;Glob&quot;],
+      maxTurns: 50,
+      hooks: {
+        PreToolUse: [
+          { hooks: [auditLogger] },
+          { matcher: &quot;Bash&quot;, hooks: [blockDangerousCommands] }
+        ]
+      }
+    }
+  })) {
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;text&quot; in block) {
+          console.log(block.text);
+        }
+      }
+    }
+
+    if (message.type === &quot;result&quot;) {
+      console.log(&quot;\nDone:&quot;, message.subtype);
+    }
+  }
+}
+
+main();</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 8: Hooks for Auditing and Permission Control
+# Intercepts tool execution to log activities and block dangerous commands.
+# Run: uv run python python/example8.py
+
+import asyncio
+from datetime import datetime, timezone
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions,
+    AssistantMessage, ResultMessage,
+    TextBlock,
+    HookInput, HookContext, HookMatcher,
+    PreToolUseHookInput,
+)
+
+async def audit_logger(
+    input: HookInput, tool_use_id: str | None, context: HookContext
+) -&gt; dict:
+    if input[&quot;hook_event_name&quot;] == &quot;PreToolUse&quot;:
+        pre_input: PreToolUseHookInput = input  # type: ignore
+        print(f&quot;[AUDIT] {datetime.now(timezone.utc).isoformat()} - {pre_input['tool_name']}&quot;)
+    return {}
+
+async def block_dangerous_commands(
+    input: HookInput, tool_use_id: str | None, context: HookContext
+) -&gt; dict:
+    if input[&quot;hook_event_name&quot;] == &quot;PreToolUse&quot;:
+        pre_input: PreToolUseHookInput = input  # type: ignore
+        if pre_input[&quot;tool_name&quot;] == &quot;Bash&quot;:
+            command = pre_input[&quot;tool_input&quot;].get(&quot;command&quot;, &quot;&quot;)
+            if &quot;rm -rf&quot; in command or &quot;sudo&quot; in command:
+                return {
+                    &quot;hookSpecificOutput&quot;: {
+                        &quot;hookEventName&quot;: &quot;PreToolUse&quot;,
+                        &quot;permissionDecision&quot;: &quot;deny&quot;,
+                        &quot;permissionDecisionReason&quot;: &quot;Dangerous command blocked&quot;,
+                    }
+                }
+    return {}
+
+async def main():
+    async for message in query(
+        prompt=&quot;List the files in this directory using the Glob tool&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;haiku&quot;,
+            allowed_tools=[&quot;Bash&quot;, &quot;Glob&quot;],
+            max_turns=50,
+            hooks={
+                &quot;PreToolUse&quot;: [
+                    HookMatcher(hooks=[audit_logger]),
+                    HookMatcher(matcher=&quot;Bash&quot;, hooks=[block_dangerous_commands]),
+                ],
+            },
+        ),
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+
+        if isinstance(message, ResultMessage):
+            print(&quot;\nDone:&quot;, message.subtype)
+
+asyncio.run(main())</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 8: Hooks for Auditing</h3>
+  <div class="file-links"><a href="typescript/example8.ts">typescript/example8.ts</a> | <a href="python/example8.py">python/example8.py</a></div>
+  <p>Introduces the <strong>hooks system</strong>, which intercepts agent actions at key lifecycle points. Two <code>PreToolUse</code> hooks are registered: an <em>audit logger</em> that prints a timestamped log line for every tool call, and a <em>safety guard</em> (with matcher <code>"Bash"</code>) that blocks any shell command containing <code>rm -rf</code> or <code>sudo</code> by returning a <code>deny</code> permission decision. Hooks are the SDK's answer to observability and safety &mdash; you can log, block, modify, or inject context before/after any tool execution without changing the agent's prompt.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses typed <code>HookCallback</code> with arrow functions; Python uses standalone async functions with type hints</li>
+    <li>TS hook receives <code>{ signal }</code> context; Python receives a <code>HookContext</code> object</li>
+    <li>TS uses <code>new Date().toISOString()</code>; Python uses <code>datetime.now(timezone.utc).isoformat()</code></li>
+    <li>TS hook matchers are plain objects <code>{ hooks: [...] }</code>; Python uses <code>HookMatcher()</code> class</li>
+    <li>TS casts with <code>as PreToolUseHookInput</code>; Python uses <code># type: ignore</code> comment</li>
+    <li>TS hooks key is unquoted <code>PreToolUse</code>; Python uses string key <code>"PreToolUse"</code></li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 9 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 9: Custom MCP Server with Tools
+// Creates a custom Model Context Protocol server defining specialized tools.
+// Run: npx tsx typescript/example9.ts
+
+import { query, tool, createSdkMcpServer } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+import { z } from &quot;zod&quot;;
+
+const customServer = createSdkMcpServer({
+  name: &quot;code-metrics&quot;,
+  version: &quot;1.0.0&quot;,
+  tools: [
+    tool(
+      &quot;analyze_complexity&quot;,
+      &quot;Calculate cyclomatic complexity for a file&quot;,
+      {
+        filePath: z.string().describe(&quot;Path to the file to analyze&quot;)
+      },
+      async (args) =&gt; {
+        const complexity = Math.floor(Math.random() * 20) + 1;
+
+        return {
+          content: [{
+            type: &quot;text&quot; as const,
+            text: `Cyclomatic complexity for ${args.filePath}: ${complexity}`
+          }]
+        };
+      }
+    )
+  ]
+});
+
+async function analyzeCode(filePath: string) {
+  for await (const message of query({
+    prompt: `Analyze the complexity of ${filePath}`,
+    options: {
+      model: &quot;haiku&quot;,
+      mcpServers: {
+        &quot;code-metrics&quot;: customServer
+      },
+      allowedTools: [&quot;Read&quot;, &quot;mcp__code-metrics__analyze_complexity&quot;],
+      maxTurns: 50
+    }
+  })) {
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;text&quot; in block) {
+          console.log(block.text);
+        }
+      }
+    }
+
+    if (message.type === &quot;result&quot;) {
+      console.log(&quot;Done:&quot;, message.subtype);
+    }
+  }
+}
+
+analyzeCode(&quot;./typescript/example1.ts&quot;);</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 9: Custom MCP Server with Tools
+# Creates a custom Model Context Protocol server defining specialized tools.
+# Run: uv run python python/example9.py
+
+import asyncio
+import random
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions,
+    tool, create_sdk_mcp_server,
+    AssistantMessage, ResultMessage,
+    TextBlock,
+)
+
+@tool(&quot;analyze_complexity&quot;, &quot;Calculate cyclomatic complexity for a file&quot;, {&quot;filePath&quot;: str})
+async def analyze_complexity(args):
+    complexity = random.randint(1, 20)
+    return {
+        &quot;content&quot;: [
+            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: f&quot;Cyclomatic complexity for {args['filePath']}: {complexity}&quot;}
+        ]
+    }
+
+custom_server = create_sdk_mcp_server(
+    name=&quot;code-metrics&quot;,
+    version=&quot;1.0.0&quot;,
+    tools=[analyze_complexity],
+)
+
+async def analyze_code(file_path: str):
+    async for message in query(
+        prompt=f&quot;Analyze the complexity of {file_path}&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;haiku&quot;,
+            mcp_servers={&quot;code-metrics&quot;: custom_server},
+            allowed_tools=[&quot;Read&quot;, &quot;mcp__code-metrics__analyze_complexity&quot;],
+            max_turns=50,
+        ),
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+
+        if isinstance(message, ResultMessage):
+            print(&quot;Done:&quot;, message.subtype)
+
+asyncio.run(analyze_code(&quot;./python/example1.py&quot;))</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 9: Custom MCP Server</h3>
+  <div class="file-links"><a href="typescript/example9.ts">typescript/example9.ts</a> | <a href="python/example9.py">python/example9.py</a></div>
+  <p>Shows how to extend Claude's capabilities by creating <strong>custom tools</strong> via the Model Context Protocol (MCP). An in-process MCP server named <code>code-metrics</code> is created with a single tool, <code>analyze_complexity</code>, that takes a file path and returns a (simulated) cyclomatic complexity score. The server runs in the same process &mdash; no subprocess or IPC overhead. Claude can then call this tool as <code>mcp__code-metrics__analyze_complexity</code>. This is the pattern for giving agents access to your application's internal logic, databases, APIs, or any custom computation.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses Zod schemas (<code>z.string().describe()</code>) for tool input validation; Python uses a simple dict (<code>{"filePath": str}</code>)</li>
+    <li>TS defines the tool inline with <code>tool()</code> function call; Python uses <code>@tool</code> decorator syntax</li>
+    <li>TS uses <code>createSdkMcpServer</code>; Python uses <code>create_sdk_mcp_server</code></li>
+    <li>TS uses <code>Math.floor(Math.random() * 20) + 1</code>; Python uses <code>random.randint(1, 20)</code></li>
+    <li>TS uses <code>mcpServers</code>; Python uses <code>mcp_servers</code></li>
+    <li>TS requires <code>type: "text" as const</code> for literal types; Python just uses <code>"type": "text"</code></li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 10 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 10: Cost Tracking
+// Extracts usage and cost information including per-model breakdown.
+// Run: npx tsx typescript/example10.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+async function main() {
+  for await (const message of query({
+    prompt: &quot;What files are in this directory?&quot;,
+    options: {
+      model: &quot;haiku&quot;,
+      allowedTools: [&quot;Glob&quot;],
+      maxTurns: 10
+    }
+  })) {
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;text&quot; in block) {
+          console.log(block.text);
+        }
+      }
+    }
+
+    if (message.type === &quot;result&quot; &amp;&amp; message.subtype === &quot;success&quot;) {
+      console.log(&quot;\n--- Cost Report ---&quot;);
+      console.log(&quot;Total cost:&quot;, message.total_cost_usd);
+      console.log(&quot;Token usage:&quot;, JSON.stringify(message.usage, null, 2));
+
+      if (message.modelUsage) {
+        for (const [model, usage] of Object.entries(message.modelUsage)) {
+          console.log(`${model}: $${(usage as any).costUSD?.toFixed(4) ?? &quot;N/A&quot;}`);
+        }
+      }
+    }
+  }
+}
+
+main();</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 10: Cost Tracking
+# Extracts usage and cost information including per-model breakdown.
+# Run: uv run python python/example10.py
+
+import asyncio
+import json
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions,
+    AssistantMessage, ResultMessage,
+    TextBlock,
+)
+
+async def main():
+    async for message in query(
+        prompt=&quot;What files are in this directory?&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;haiku&quot;,
+            allowed_tools=[&quot;Glob&quot;],
+            max_turns=10,
+        ),
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+
+        if isinstance(message, ResultMessage) and message.subtype == &quot;success&quot;:
+            print(&quot;\n--- Cost Report ---&quot;)
+            print(&quot;Total cost:&quot;, message.total_cost_usd)
+            print(&quot;Token usage:&quot;, json.dumps(message.usage, indent=2))
+
+asyncio.run(main())</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 10: Cost Tracking</h3>
+  <div class="file-links"><a href="typescript/example10.ts">typescript/example10.ts</a> | <a href="python/example10.py">python/example10.py</a></div>
+  <p>Focuses on the <strong>billing and usage data</strong> available in every result message. After the agent completes its task, the <code>result</code> message includes <code>total_cost_usd</code> (total API spend for the session), <code>usage</code> (detailed token breakdown including input, output, cache creation, and cache reads), and <code>modelUsage</code> (per-model cost when multiple models are used via subagents). This is essential for building cost-aware applications &mdash; setting budgets, monitoring spend, optimizing model choices, and building internal chargeback systems.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses <code>JSON.stringify(obj, null, 2)</code>; Python uses <code>json.dumps(obj, indent=2)</code></li>
+    <li>TS has a <code>modelUsage</code> field with per-model cost breakdown; the Python version accesses cost data more simply</li>
+    <li>TS uses <code>Object.entries()</code> to iterate key-value pairs; Python would use <code>.items()</code></li>
+    <li>TS uses nullish coalescing (<code>??</code>) and optional chaining (<code>?.</code>); Python would use <code>or</code> and <code>.get()</code></li>
+    <li>The Python version is simpler, showing just total cost and token usage without per-model breakdown</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+<!-- ==================== EXAMPLE 11 ==================== -->
+<tr>
+<td>
+<pre><code class="language-typescript">// Example 11: Production Code Review Agent
+// Complete production-ready agent combining structured output, subagents,
+// and comprehensive result formatting.
+// Run: npx tsx typescript/example11.ts
+
+import { query } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+import type { AgentDefinition } from &quot;@anthropic-ai/claude-agent-sdk&quot;;
+
+interface ReviewResult {
+  issues: Array&lt;{
+    severity: &quot;low&quot; | &quot;medium&quot; | &quot;high&quot; | &quot;critical&quot;;
+    category: &quot;bug&quot; | &quot;security&quot; | &quot;performance&quot; | &quot;style&quot;;
+    file: string;
+    line?: number;
+    description: string;
+    suggestion?: string;
+  }&gt;;
+  summary: string;
+  overallScore: number;
+}
+
+const reviewSchema = {
+  type: &quot;object&quot;,
+  properties: {
+    issues: {
+      type: &quot;array&quot;,
+      items: {
+        type: &quot;object&quot;,
+        properties: {
+          severity: { type: &quot;string&quot;, enum: [&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;critical&quot;] },
+          category: { type: &quot;string&quot;, enum: [&quot;bug&quot;, &quot;security&quot;, &quot;performance&quot;, &quot;style&quot;] },
+          file: { type: &quot;string&quot; },
+          line: { type: &quot;number&quot; },
+          description: { type: &quot;string&quot; },
+          suggestion: { type: &quot;string&quot; }
+        },
+        required: [&quot;severity&quot;, &quot;category&quot;, &quot;file&quot;, &quot;description&quot;]
+      }
+    },
+    summary: { type: &quot;string&quot; },
+    overallScore: { type: &quot;number&quot; }
+  },
+  required: [&quot;issues&quot;, &quot;summary&quot;, &quot;overallScore&quot;]
+};
+
+async function runCodeReview(directory: string): Promise&lt;ReviewResult | null&gt; {
+  console.log(`\n${"=".repeat(50)}`);
+  console.log(`&#x1F50D; Code Review Agent`);
+  console.log(`&#x1F4C1; Directory: ${directory}`);
+  console.log(`${"=".repeat(50)}\n`);
+
+  let result: ReviewResult | null = null;
+
+  for await (const message of query({
+    prompt: `Perform a thorough code review of ${directory}.
+
+Analyze all source files for:
+1. Bugs and potential runtime errors
+2. Security vulnerabilities
+3. Performance issues
+4. Code quality and maintainability
+
+Be specific with file paths and line numbers where possible.`,
+    options: {
+      model: &quot;opus&quot;,
+      allowedTools: [&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;, &quot;Task&quot;],
+      permissionMode: &quot;bypassPermissions&quot;,
+      maxTurns: 250,
+      outputFormat: {
+        type: &quot;json_schema&quot;,
+        schema: reviewSchema
+      },
+      agents: {
+        &quot;security-scanner&quot;: {
+          description: &quot;Deep security analysis for vulnerabilities&quot;,
+          prompt: `You are a security expert. Scan for:
+- Injection vulnerabilities (SQL, XSS, command injection)
+- Authentication and authorization flaws
+- Sensitive data exposure
+- Insecure dependencies`,
+          tools: [&quot;Read&quot;, &quot;Grep&quot;, &quot;Glob&quot;],
+          model: &quot;sonnet&quot;
+        } as AgentDefinition
+      }
+    }
+  })) {
+    if (message.type === &quot;assistant&quot;) {
+      for (const block of message.message.content) {
+        if (&quot;name&quot; in block) {
+          if (block.name === &quot;Task&quot;) {
+            console.log(`&#x1F916; Delegating to: ${(block.input as any).subagent_type}`);
+          } else {
+            console.log(`&#x1F4C2; ${block.name}: ${getToolSummary(block)}`);
+          }
+        }
+      }
+    }
+
+    if (message.type === &quot;result&quot;) {
+      if (message.subtype === &quot;success&quot; &amp;&amp; message.structured_output) {
+        result = message.structured_output as ReviewResult;
+        console.log(`\n&#x2705; Review complete! Cost: $${message.total_cost_usd.toFixed(4)}`);
+      } else {
+        console.log(`\n&#x274C; Review failed: ${message.subtype}`);
+      }
+    }
+  }
+
+  return result;
+}
+
+function getToolSummary(block: any): string {
+  const input = block.input || {};
+  switch (block.name) {
+    case &quot;Read&quot;: return input.file_path || &quot;file&quot;;
+    case &quot;Glob&quot;: return input.pattern || &quot;pattern&quot;;
+    case &quot;Grep&quot;: return `&quot;${input.pattern}&quot; in ${input.path || &quot;.&quot;}`;
+    default: return &quot;&quot;;
+  }
+}
+
+function printResults(result: ReviewResult) {
+  console.log(`\n${"=".repeat(50)}`);
+  console.log(`&#x1F4CA; REVIEW RESULTS`);
+  console.log(`${"=".repeat(50)}\n`);
+
+  console.log(`Score: ${result.overallScore}/100`);
+  console.log(`Issues Found: ${result.issues.length}\n`);
+  console.log(`Summary: ${result.summary}\n`);
+
+  const byCategory = {
+    critical: result.issues.filter(i =&gt; i.severity === &quot;critical&quot;),
+    high: result.issues.filter(i =&gt; i.severity === &quot;high&quot;),
+    medium: result.issues.filter(i =&gt; i.severity === &quot;medium&quot;),
+    low: result.issues.filter(i =&gt; i.severity === &quot;low&quot;)
+  };
+
+  for (const [severity, issues] of Object.entries(byCategory)) {
+    if (issues.length === 0) continue;
+
+    const icon = severity === &quot;critical&quot; ? &quot;&#x1F534;&quot; :
+                 severity === &quot;high&quot; ? &quot;&#x1F7E0;&quot; :
+                 severity === &quot;medium&quot; ? &quot;&#x1F7E1;&quot; : &quot;&#x1F7E2;&quot;;
+
+    console.log(`\n${icon} ${severity.toUpperCase()} (${issues.length})`);
+    console.log(&quot;-&quot;.repeat(30));
+
+    for (const issue of issues) {
+      const location = issue.line ? `${issue.file}:${issue.line}` : issue.file;
+      console.log(`\n[${issue.category}] ${location}`);
+      console.log(`  ${issue.description}`);
+      if (issue.suggestion) {
+        console.log(`  &#x1F4A1; ${issue.suggestion}`);
+      }
+    }
+  }
+}
+
+async function main() {
+  const directory = process.argv[2] || &quot;.&quot;;
+  const result = await runCodeReview(directory);
+
+  if (result) {
+    printResults(result);
+  }
+}
+
+main().catch(console.error);</code></pre>
+</td>
+<td>
+<pre><code class="language-python"># Example 11: Production Code Review Agent
+# Complete production-ready agent combining structured output, subagents,
+# and comprehensive result formatting.
+# Run: uv run python python/example11.py
+
+import asyncio
+import sys
+from claude_agent_sdk import (
+    query, ClaudeAgentOptions, AgentDefinition,
+    AssistantMessage, ResultMessage,
+    ToolUseBlock,
+)
+
+review_schema = {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;issues&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                    &quot;severity&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;critical&quot;]},
+                    &quot;category&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;bug&quot;, &quot;security&quot;, &quot;performance&quot;, &quot;style&quot;]},
+                    &quot;file&quot;: {&quot;type&quot;: &quot;string&quot;},
+                    &quot;line&quot;: {&quot;type&quot;: &quot;number&quot;},
+                    &quot;description&quot;: {&quot;type&quot;: &quot;string&quot;},
+                    &quot;suggestion&quot;: {&quot;type&quot;: &quot;string&quot;},
+                },
+                &quot;required&quot;: [&quot;severity&quot;, &quot;category&quot;, &quot;file&quot;, &quot;description&quot;],
+            },
+        },
+        &quot;summary&quot;: {&quot;type&quot;: &quot;string&quot;},
+        &quot;overallScore&quot;: {&quot;type&quot;: &quot;number&quot;},
+    },
+    &quot;required&quot;: [&quot;issues&quot;, &quot;summary&quot;, &quot;overallScore&quot;],
+}
+
+def get_tool_summary(block: ToolUseBlock) -&gt; str:
+    inp = block.input or {}
+    match block.name:
+        case &quot;Read&quot;:
+            return inp.get(&quot;file_path&quot;, &quot;file&quot;)
+        case &quot;Glob&quot;:
+            return inp.get(&quot;pattern&quot;, &quot;pattern&quot;)
+        case &quot;Grep&quot;:
+            return f'&quot;{inp.get(&quot;pattern&quot;, &quot;&quot;)}&quot; in {inp.get(&quot;path&quot;, &quot;.&quot;)}'
+        case _:
+            return &quot;&quot;
+
+def print_results(result: dict):
+    print(f&quot;\n{'=' * 50}&quot;)
+    print(f&quot;&#x1F4CA; REVIEW RESULTS&quot;)
+    print(f&quot;{'=' * 50}\n&quot;)
+
+    print(f&quot;Score: {result['overallScore']}/100&quot;)
+    print(f&quot;Issues Found: {len(result['issues'])}\n&quot;)
+    print(f&quot;Summary: {result['summary']}\n&quot;)
+
+    by_severity = {
+        &quot;critical&quot;: [i for i in result[&quot;issues&quot;] if i[&quot;severity&quot;] == &quot;critical&quot;],
+        &quot;high&quot;: [i for i in result[&quot;issues&quot;] if i[&quot;severity&quot;] == &quot;high&quot;],
+        &quot;medium&quot;: [i for i in result[&quot;issues&quot;] if i[&quot;severity&quot;] == &quot;medium&quot;],
+        &quot;low&quot;: [i for i in result[&quot;issues&quot;] if i[&quot;severity&quot;] == &quot;low&quot;],
+    }
+
+    icons = {&quot;critical&quot;: &quot;&#x1F534;&quot;, &quot;high&quot;: &quot;&#x1F7E0;&quot;, &quot;medium&quot;: &quot;&#x1F7E1;&quot;, &quot;low&quot;: &quot;&#x1F7E2;&quot;}
+
+    for severity, issues in by_severity.items():
+        if not issues:
+            continue
+
+        print(f&quot;\n{icons[severity]} {severity.upper()} ({len(issues)})&quot;)
+        print(&quot;-&quot; * 30)
+
+        for issue in issues:
+            location = f&quot;{issue['file']}:{issue['line']}&quot; if issue.get(&quot;line&quot;) else issue[&quot;file&quot;]
+            print(f&quot;\n[{issue['category']}] {location}&quot;)
+            print(f&quot;  {issue['description']}&quot;)
+            if issue.get(&quot;suggestion&quot;):
+                print(f&quot;  &#x1F4A1; {issue['suggestion']}&quot;)
+
+async def run_code_review(directory: str) -&gt; dict | None:
+    print(f&quot;\n{'=' * 50}&quot;)
+    print(f&quot;&#x1F50D; Code Review Agent&quot;)
+    print(f&quot;&#x1F4C1; Directory: {directory}&quot;)
+    print(f&quot;{'=' * 50}\n&quot;)
+
+    result = None
+
+    async for message in query(
+        prompt=f&quot;&quot;&quot;Perform a thorough code review of {directory}.
+
+Analyze all source files for:
+1. Bugs and potential runtime errors
+2. Security vulnerabilities
+3. Performance issues
+4. Code quality and maintainability
+
+Be specific with file paths and line numbers where possible.&quot;&quot;&quot;,
+        options=ClaudeAgentOptions(
+            model=&quot;opus&quot;,
+            allowed_tools=[&quot;Read&quot;, &quot;Glob&quot;, &quot;Grep&quot;, &quot;Task&quot;],
+            permission_mode=&quot;bypassPermissions&quot;,
+            max_turns=250,
+            output_format={
+                &quot;type&quot;: &quot;json_schema&quot;,
+                &quot;schema&quot;: review_schema,
+            },
+            agents={
+                &quot;security-scanner&quot;: AgentDefinition(
+                    description=&quot;Deep security analysis for vulnerabilities&quot;,
+                    prompt=&quot;&quot;&quot;You are a security expert. Scan for:
+- Injection vulnerabilities (SQL, XSS, command injection)
+- Authentication and authorization flaws
+- Sensitive data exposure
+- Insecure dependencies&quot;&quot;&quot;,
+                    tools=[&quot;Read&quot;, &quot;Grep&quot;, &quot;Glob&quot;],
+                    model=&quot;sonnet&quot;,
+                ),
+            },
+        ),
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, ToolUseBlock):
+                    if block.name == &quot;Task&quot;:
+                        print(f&quot;&#x1F916; Delegating to: {block.input.get('subagent_type')}&quot;)
+                    else:
+                        print(f&quot;&#x1F4C2; {block.name}: {get_tool_summary(block)}&quot;)
+
+        if isinstance(message, ResultMessage):
+            if message.subtype == &quot;success&quot; and message.structured_output:
+                result = message.structured_output
+                print(f&quot;\n&#x2705; Review complete! Cost: ${message.total_cost_usd:.4f}&quot;)
+            else:
+                print(f&quot;\n&#x274C; Review failed: {message.subtype}&quot;)
+
+    return result
+
+async def main():
+    directory = sys.argv[1] if len(sys.argv) &gt; 1 else &quot;.&quot;
+    result = await run_code_review(directory)
+    if result:
+        print_results(result)
+
+asyncio.run(main())</code></pre>
+</td>
+<td>
+<div class="explanation">
+  <h3>Example 11: Production Code Review Agent</h3>
+  <div class="file-links"><a href="typescript/example11.ts">typescript/example11.ts</a> | <a href="python/example11.py">python/example11.py</a></div>
+  <p>The <strong>capstone example</strong> combining everything: structured JSON output (with a review schema), a security-scanner subagent, permission bypass for automation, tool usage logging, and a polished results formatter that groups issues by severity with colored icons. This is what a production-ready SDK agent looks like &mdash; it takes a directory, orchestrates a multi-agent review, returns machine-readable results via JSON Schema, and presents a human-readable summary. Shows the full pattern: define schema, configure agents, stream messages, extract structured output, and format for display.</p>
+  <h4>Key Differences</h4>
+  <ul>
+    <li>TS uses an explicit <code>interface ReviewResult</code> for type safety; Python works with plain dicts</li>
+    <li>TS function return type is <code>Promise&lt;ReviewResult | null&gt;</code>; Python uses <code>dict | None</code></li>
+    <li>TS uses <code>switch/case</code> in <code>getToolSummary</code>; Python uses <code>match/case</code> (structural pattern matching, Python 3.10+)</li>
+    <li>TS uses <code>.filter()</code> for grouping issues by severity; Python uses list comprehensions</li>
+    <li>TS uses <code>process.argv[2]</code>; Python uses <code>sys.argv[1]</code> (different index due to node vs python executable)</li>
+    <li>TS uses <code>main().catch(console.error)</code> for top-level error handling; Python uses <code>asyncio.run(main())</code></li>
+    <li>TS uses <code>"=".repeat(50)</code>; Python uses <code>'=' * 50</code> for string repetition</li>
+  </ul>
+</div>
+</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+<div class="footer-section">
+  <h2>Production Considerations</h2>
+  <p>The original article highlights additional capabilities for production deployments:</p>
+  <ul>
+    <li><strong>File checkpointing</strong> &mdash; enable with <code>enableFileCheckpointing: true</code> to track and revert file changes made during a session</li>
+    <li><strong>Skills</strong> &mdash; package reusable agent capabilities as skills that can be loaded on demand</li>
+    <li><strong>Container hosting</strong> &mdash; agents can run in Docker containers and CI/CD environments for automated workflows</li>
+    <li><strong>Sandboxing</strong> &mdash; use <code>SandboxSettings</code> to isolate bash commands with filesystem and network restrictions</li>
+    <li><strong>Budget limits</strong> &mdash; set <code>maxBudgetUsd</code> / <code>max_budget_usd</code> to cap API spend per session</li>
+    <li><strong>Model fallbacks</strong> &mdash; configure <code>fallbackModel</code> / <code>fallback_model</code> for graceful degradation when primary model is unavailable</li>
+  </ul>
+
+  <h2>SDK Versions Used</h2>
+  <ul>
+    <li><strong>TypeScript:</strong> <code>@anthropic-ai/claude-agent-sdk@0.2.36</code></li>
+    <li><strong>Python:</strong> <code>claude-agent-sdk@0.1.32</code></li>
+  </ul>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    hljs.highlightAll();
+  });
+</script>
+
+</body>
+</html>
